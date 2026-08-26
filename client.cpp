@@ -9,6 +9,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
+#include <conio.h>
 #pragma comment(lib, "ws2_32.lib")
 #else
 #include <sys/socket.h>
@@ -44,7 +45,45 @@ std::string safe_recv() {
 }
 
 // ============================================
-// 配置（修复端口读取）
+// 从控制台读取一行宽字符并转为 UTF-8
+// ============================================
+
+std::string read_console_utf8() {
+#ifdef _WIN32
+    wchar_t buffer[4096];
+    DWORD chars_read = 0;
+    HANDLE hCon = GetStdHandle(STD_INPUT_HANDLE);
+    
+    if (ReadConsoleW(hCon, buffer, 4096, &chars_read, NULL) && chars_read > 0) {
+        // 去除末尾的 \r\n 或 \n
+        if (chars_read >= 2 && buffer[chars_read - 2] == L'\r' && buffer[chars_read - 1] == L'\n') {
+            buffer[chars_read - 2] = L'\0';
+            chars_read -= 2;
+        } else if (chars_read >= 1 && buffer[chars_read - 1] == L'\n') {
+            buffer[chars_read - 1] = L'\0';
+            chars_read -= 1;
+        } else if (chars_read >= 1 && buffer[chars_read - 1] == L'\r') {
+            buffer[chars_read - 1] = L'\0';
+            chars_read -= 1;
+        }
+        
+        // 宽字符转 UTF-8
+        int utf8_len = WideCharToMultiByte(CP_UTF8, 0, buffer, -1, NULL, 0, NULL, NULL);
+        if (utf8_len > 0) {
+            std::vector<char> utf8_buf(utf8_len);
+            WideCharToMultiByte(CP_UTF8, 0, buffer, -1, utf8_buf.data(), utf8_len, NULL, NULL);
+            return std::string(utf8_buf.data(), utf8_len - 1);  // 去掉结尾 '\0'
+        }
+    }
+#endif
+    // 回退方案
+    std::string line;
+    std::getline(std::cin, line);
+    return line;
+}
+
+// ============================================
+// 配置
 // ============================================
 
 std::pair<std::string, int> load_config() {
@@ -140,9 +179,7 @@ int main() {
 #endif
 
     std::cout << "========================================\n";
-    std::cout << "  聊天室客户端 v3.0\n";
-    std::cout << "========================================\n";
-    std::cout << "  加密: XOR + Base64\n";
+    std::cout << "  聊天室客户端 v3.1\n";
     std::cout << "========================================\n";
 
     // ============================================
@@ -168,8 +205,7 @@ int main() {
         
         while (!connected) {
             std::cout << "服务器IP (默认 " << ip << "): ";
-            std::string input_ip;
-            std::getline(std::cin, input_ip);
+            std::string input_ip = read_console_utf8();
             
             if (input_ip == "q" || input_ip == "Q" || input_ip == "quit" || input_ip == "exit") {
                 std::cout << "👋 已退出\n";
@@ -181,8 +217,7 @@ int main() {
             if (!input_ip.empty()) ip = input_ip;
             
             std::cout << "服务器端口 (默认 " << port << "): ";
-            std::string input_port;
-            std::getline(std::cin, input_port);
+            std::string input_port = read_console_utf8();
             
             if (input_port == "q" || input_port == "Q" || input_port == "quit" || input_port == "exit") {
                 std::cout << "👋 已退出\n";
@@ -216,7 +251,7 @@ int main() {
     // ============================================
 
     std::cout << "请输入用户名: ";
-    std::getline(std::cin, username);
+    username = read_console_utf8();
     if (username.empty()) { std::cout << "❌ 用户名不能为空\n"; return 1; }
 
     std::string password;
@@ -224,7 +259,7 @@ int main() {
 
     while (!login_success) {
         std::cout << "请输入密码 (首次登录自动注册): ";
-        std::getline(std::cin, password);
+        password = read_console_utf8();
         if (password.empty()) {
             std::cout << "❌ 密码不能为空\n";
             continue;
@@ -259,8 +294,7 @@ int main() {
     recv_thread.detach();
 
     while (running) {
-        std::string msg;
-        std::getline(std::cin, msg);
+        std::string msg = read_console_utf8();
         
         if (msg == "/quit") {
             running = false;

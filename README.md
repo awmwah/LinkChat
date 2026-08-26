@@ -36,10 +36,10 @@ C++ 编译器（GCC / MSVC）
 
 2. 手动编译
 
-编译服务器
+# 编译服务器
 g++ -o server.exe server.cpp -lws2_32 -std=c++11
 
-编译客户端
+# 编译客户端
 g++ -o client.exe client.cpp -lws2_32 -std=c++11
 
 🚀 使用方法
