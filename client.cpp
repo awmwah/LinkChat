@@ -194,7 +194,7 @@ int main() {
     bool connected = false;
 
     // 先尝试用默认配置连接
-    std::cout << "🔄 正在连接 " << ip << ":" << port << " ...\n";
+    std::cout << "🔄 正在连接 " << ip << ":" << port << "\n";
     
     if (connect_to_server(ip, port)) {
         std::cout << "✅ 已连接到服务器\n";

@@ -105,7 +105,7 @@ void load_users() {
         std::ofstream out("users.txt");
         out << "admin:123456\n";
         out.close();
-        std::cout << "已创建默认用户文件 users.txt\n";
+        users["admin"] = "123456";
         return;
     }
     std::string line;
@@ -120,7 +120,6 @@ void load_users() {
         }
     }
     file.close();
-    std::cout << "已加载 " << users.size() << " 个用户\n";
 }
 
 void save_users() {
@@ -159,14 +158,13 @@ void load_op_list() {
         }
     }
     file.close();
-    std::cout << "已加载 " << admin_list.size() << " 个管理员\n";
 }
 
 void load_config() {
     std::ifstream file("config.txt");
     if (!file.is_open()) {
         std::ofstream out("config.txt");
-        out << "password=awmwah\n";
+        out << "password=123456\n";
         out << "port=8888\n";
         out.close();
         return;
@@ -902,8 +900,6 @@ int main() {
     std::cout << "  聊天室服务器 v3.1\n";
     std::cout << "========================================\n";
     std::cout << "  端口: 8888\n";
-    std::cout << "  用户: " << users.size() << " 人\n";
-    std::cout << "  管理员: " << admin_list.size() << " 人\n";
     std::cout << "  输入 help 查看命令\n";
     std::cout << "========================================\n";
 
